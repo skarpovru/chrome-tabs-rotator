@@ -10,7 +10,7 @@ export default defineConfig({
   workers: 4,
   reporter: [['list']],
   use: {
-    headless: false, // extensions require headful Chromium
+    headless: process.env['CI'] === 'true',
     actionTimeout: 10_000,
     navigationTimeout: 30_000,
     trace: 'on-first-retry'

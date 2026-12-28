@@ -255,7 +255,7 @@ Scripts:
 
 | Command | Purpose |
 |---------|---------|
-| `yarn e2e` | Build extension then run headless Playwright tests |
+| `yarn e2e` | Build the extension and run Playwright (headless with `CI=true`) |
 | `yarn e2e:headed` | Run tests in headed Chromium |
 | `yarn e2e:debug` | Launch with Playwright inspector (PWDEBUG) |
 
@@ -274,7 +274,7 @@ Helper: `simulateServiceWorkerRestart(context)` in `e2e/utils/launch-extension.t
 
 #### E2E Execution
 
-The E2E Playwright tests are intended for local development only and are not executed in CI (CI builds and runs unit tests + lint + coverage). This avoids flakiness with MV3 extension loading in headless environments.
+The workflow runs the build, unit tests, lint and coverage. Run E2E locally with the full Playwright Chromium browser. Each worker serves the four rotation destinations over loopback HTTPS using an ephemeral certificate trusted only by the test browser. Other hostnames fail DNS resolution unless the test mocks the request.
 
 Run locally (headed Chromium):
 
@@ -351,7 +351,9 @@ yarn typecheck
 This validates app code (`tsconfig.app.json`), background code (`tsconfig.background.json`), and harness (`tsconfig.harness.json`). E2E tests compile via Playwright + their own tsconfig (`tsconfig.e2e.json`).
 
 
-Requirements: **Node.js ≥ 18**, **npm** and **yarn**.
+Use Node.js 26.15.1 from `.nvmrc`, npm 12.2.3 and Yarn 1.22.22.
+Angular CLI 20 reports Node 26 as unsupported. The extension build, unit tests
+and Playwright suite have been verified with this combination.
 
 1. Install dependencies
 

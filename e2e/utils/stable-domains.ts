@@ -1,5 +1,5 @@
 // Centralized stable domain constants for E2E tests to avoid duplication and reduce DNS flakiness.
-// Use globally resolvable, low-variance sites. Subpaths are permitted for disambiguation.
+// The extension fixture serves these origins offline, including any subpaths.
 export const STABLE_DOMAIN_PRIMARY = 'https://example.com';
 export const STABLE_DOMAIN_SECONDARY = 'https://example.org';
 export const STABLE_DOMAIN_TERTIARY = 'https://example.net';

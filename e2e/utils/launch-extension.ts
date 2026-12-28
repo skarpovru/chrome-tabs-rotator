@@ -1,4 +1,4 @@
-import { chromium, BrowserContext, BrowserContextOptions, Worker } from '@playwright/test';
+import { chromium, BrowserContext, Worker } from '@playwright/test';
 import path from 'path';
 import fs from 'fs';
 
@@ -23,19 +23,20 @@ async function waitForServiceWorker(context: BrowserContext, timeoutMs = 60000):
   throw new Error('Service worker not found for extension within timeout');
 }
 
-export async function launchExtension(distRelative = 'dist/chrome-tabs-rotator', extraOptions: BrowserContextOptions = {}): Promise<LaunchedExtension> {
-  const extensionPath = path.join(process.cwd(), distRelative);
+export async function launchExtension(fixtureArgs: string[], headless: boolean): Promise<LaunchedExtension> {
+  const extensionPath = path.join(process.cwd(), 'dist/chrome-tabs-rotator');
   if (!fs.existsSync(extensionPath)) {
     throw new Error(`Extension dist not found at ${extensionPath}. Build it first (yarn e2e:build).`);
   }
   const context = await chromium.launchPersistentContext('', {
-    headless: false,
+    channel: 'chromium',
+    headless,
     args: [
       `--disable-extensions-except=${extensionPath}`,
       `--load-extension=${extensionPath}`,
+      ...fixtureArgs,
       '--no-sandbox'
-    ],
-    ...extraOptions
+    ]
   });
   // Heuristic: attempt to derive extensionId early by scanning extensions directory listing if possible (fallback to later parse)
   // We open the popup proactively to wake the MV3 service worker.
@@ -76,6 +77,7 @@ export async function launchExtension(distRelative = 'dist/chrome-tabs-rotator',
     } catch {}
   }
   if (!serviceWorker || !extensionId) {
+    await context.close();
     throw new Error('Failed to obtain extension service worker / ID after retries');
   }
   // Open popup (wake) and a lightweight keep-alive page that holds a long-lived port connection

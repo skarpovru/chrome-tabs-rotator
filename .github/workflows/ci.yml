@@ -13,11 +13,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node 22.12.0
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22.12.0
+          node-version-file: .nvmrc
           cache: yarn
+
+      - name: Use the repository npm version
+        run: npm install --global "npm@$(node -p 'require("./package.json").engines.npm')" --ignore-scripts --no-audit --no-fund
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile
@@ -36,7 +39,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: coverage-reports-node-22
+          name: coverage-reports-node-26
           path: |
             coverage
             coverage/lcov.info
@@ -47,7 +50,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: background-spec-node-22
+          name: background-spec-node-26
           path: out-tsc/background-spec
           if-no-files-found: ignore
 
@@ -57,5 +60,5 @@ jobs:
       - name: Upload dist artifact
         uses: actions/upload-artifact@v4
         with:
-          name: extension-dist-node-22
+          name: extension-dist-node-26
           path: dist
